@@ -6,11 +6,11 @@ scene.background=new THREE.Color(0x91c9df);
 scene.fog=new THREE.Fog(0x91c9df,42,115);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9f3ff,0x61734d,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9f3ff,0x61734d,2.2));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.2);sun.position.set(-20,35,15);scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x5b9854));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x648f50));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
 const grid=new THREE.GridHelper(150,50,0x426e45,0x56844d);grid.position.y=-.1;scene.add(grid);
 const obstacles=[];
 function box(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);obstacles.push({x,z,r:Math.max(sx,sz)*.55});return m}
@@ -20,7 +20,7 @@ for(let i=0;i<10;i++){const x=(Math.random()-.5)*62,z=(Math.random()-.5)*62;if(M
 box(-12,1.5,-17,9,3,7,0xd4b98a);box(-12,3.5,-17,9,.35,7,0x9b5540);
 box(18,1.4,13,8,2.8,8,0xc8d0d0);box(18,3.1,13,8,.35,8,0x426d8b);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(45,.18,8,100),new THREE.MeshBasicMaterial({color:0x55dfff}));ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
-function makeActor(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.75,4,7),mat(color));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,8,6),mat(0xf0c6a0));head.position.y=1.85;g.add(head);const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.22),mat(0x283d54));pack.position.set(0,1.1,-.43);g.add(pack);scene.add(g);return g}
+function makeActor(color){const g=new THREE.Group();const suit=mat(color),dark=mat(0x26394d),skin=mat(0xe8b995),boots=mat(0x202b3b);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.72,5,9),suit);torso.position.y=1.22;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,9),skin);head.position.y=2.02;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,10,6,0,Math.PI*2,0,Math.PI*.48),dark);hair.position.y=2.12;g.add(hair);for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,7),suit);arm.position.set(side*.49,1.28,.02);arm.rotation.z=side*-.13;g.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.55,4,7),dark);leg.position.set(side*.19,.48,0);g.add(leg);const boot=new THREE.Mesh(new THREE.BoxGeometry(.29,.17,.43),boots);boot.position.set(side*.19,.16,.08);g.add(boot)}const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.62,.25),dark);pack.position.set(0,1.25,-.43);g.add(pack);const gun=new THREE.Group();const barrel=new THREE.Mesh(new THREE.BoxGeometry(.13,.14,.82),dark);barrel.position.z=.34;gun.add(barrel);const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.16),boots);grip.position.set(0,-.17,.16);gun.add(grip);gun.position.set(.38,1.27,.35);g.add(gun);scene.add(g);return g}
 const player=makeActor(0x27c997);player.position.set(0,0,0);
 const bots=[];for(let i=0;i<5;i++){const a=i*Math.PI*2/5,r=18+Math.random()*8;const g=makeActor([0xe56c4f,0xe2b84e,0x9b82d8,0x5e9fe0,0xd46b9c][i]);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);bots.push({g,hp:100,fire:Math.random()*3,alive:true})}
 let hp=100,playing=false,elapsed=0,zone=52,shots=0,velocityY=0,grounded=true,yaw=0,pitch=.15,moveX=0,moveY=0,lookX=0,lookY=0;
