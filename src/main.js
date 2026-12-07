@@ -11,21 +11,21 @@ scene.add(new THREE.HemisphereLight(0xd9f3ff,0x61734d,2.2));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.2);sun.position.set(-20,35,15);scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x648f50));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
-// Césped 3D denso: mechones instanciados y límites recalculados para que Three.js no los oculte.
-const grassGeometry=new THREE.ConeGeometry(.11,.72,4);
-grassGeometry.translate(0,.36,0);
-const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
-const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,14500);
+// Césped low-poly verde: hojas pequeñas y finas, mezcladas en tonos naturales.
+const grassGeometry=new THREE.ConeGeometry(.025,.24,3);
+grassGeometry.translate(0,.12,0);
+const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,9000);
 grass.frustumCulled=false;
 const dummy=new THREE.Object3D();
-const bladeColors=[0x3e7835,0x4d8c3b,0x609c43,0x78a94b,0x8db655].map(c=>new THREE.Color(c));
-let grassSeed=7341;const grassRand=()=>{grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296};
-for(let i=0;i<14500;i++){
-  const x=(grassRand()-.5)*100,z=(grassRand()-.5)*100;
-  if(Math.hypot(x,z)<3.8){dummy.position.set(x,-30,z);dummy.scale.setScalar(.001);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);continue}
-  dummy.position.set(x,-.1,z);
-  dummy.rotation.set((grassRand()-.5)*.24,grassRand()*Math.PI*2,(grassRand()-.5)*.24);
-  const h=.85+grassRand()*1.05,s=.8+grassRand()*.9;
+const bladeColors=[0x4c8739,0x609b43,0x77a94b,0x3f7934,0x8ab454].map(c=>new THREE.Color(c));
+let grassSeed=9281;const grassRand=()=>{grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296};
+for(let i=0;i<9000;i++){
+  const x=(grassRand()-.5)*96,z=(grassRand()-.5)*96;
+  if(Math.hypot(x,z)<4.2){dummy.position.set(x,-20,z);dummy.scale.setScalar(.001);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);continue}
+  dummy.position.set(x,-.105,z);
+  dummy.rotation.set((grassRand()-.5)*.18,grassRand()*Math.PI*2,(grassRand()-.5)*.18);
+  const h=.65+grassRand()*.75,s=.7+grassRand()*.65;
   dummy.scale.set(s,h,s);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
   grass.setColorAt(i,bladeColors[Math.floor(grassRand()*bladeColors.length)]);
 }
