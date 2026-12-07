@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101827">
+  <title>Battle Royale 3D</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <div id="hud">
+    <div class="topline">
+      <div class="brand">BATTLE ROYALE <b>3D</b></div>
+      <div class="stats"><span id="alive">● 6 vivos</span><span id="health">❤ 100</span></div>
+    </div>
+    <div class="mission"><span id="status">Explora la isla y elimina a los bots</span><span id="storm">Zona: 100%</span></div>
+    <div id="crosshair">+</div>
+    <div class="bottom">
+      <div id="joystick" class="joystick"><div id="stick"></div></div>
+      <div class="actions">
+        <button id="jump">SALTAR</button>
+        <button id="fire" class="fire">DISPARAR</button>
+      </div>
+    </div>
+  </div>
+  <div id="startScreen" class="screen">
+    <div class="panel">
+      <div class="eyebrow">SUPERVIVENCIA • ISLA ABIERTA</div>
+      <h1>BATTLE ROYALE<br><em>3D</em></h1>
+      <p>Entra a la arena, recoge recursos y sé el último en pie.</p>
+      <button id="start">JUGAR</button>
+      <small>Prototipo móvil · Controles táctiles</small>
+    </div>
+  </div>
+  <div id="endScreen" class="screen hidden">
+    <div class="panel"><h1 id="endTitle">PARTIDA TERMINADA</h1><p id="endText"></p><button id="again">VOLVER A JUGAR</button></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
