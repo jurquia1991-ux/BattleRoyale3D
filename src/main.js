@@ -11,24 +11,27 @@ scene.add(new THREE.HemisphereLight(0xd9f3ff,0x61734d,2.2));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.2);sun.position.set(-20,35,15);scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x648f50));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
-// Hierba 3D instanciada: muchos mechones con muy pocas llamadas de dibujo.
-const grassGeometry=new THREE.ConeGeometry(.075,.42,3);
-grassGeometry.translate(0,.2,0);
+// Césped 3D denso: mechones instanciados y límites recalculados para que Three.js no los oculte.
+const grassGeometry=new THREE.ConeGeometry(.11,.72,4);
+grassGeometry.translate(0,.36,0);
 const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
-const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,6200);
+const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,14500);
+grass.frustumCulled=false;
 const dummy=new THREE.Object3D();
-const bladeColors=[new THREE.Color(0x4e873b),new THREE.Color(0x639b45),new THREE.Color(0x79a94d),new THREE.Color(0x3f7837),new THREE.Color(0x8caf55)];
-let seed=7341;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-for(let i=0;i<6200;i++){
-  const x=(rand()-.5)*112,z=(rand()-.5)*112;
-  if(Math.hypot(x,z)<4.5){dummy.position.set(x,-20,z);dummy.scale.setScalar(.001);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);continue}
-  dummy.position.set(x,-.08,z);
-  dummy.rotation.set((rand()-.5)*.18,rand()*Math.PI*2,(rand()-.5)*.18);
-  const h=.65+rand()*.9;dummy.scale.set(.75+rand()*.7,h,.75+rand()*.7);
-  dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
-  grass.setColorAt(i,bladeColors[Math.floor(rand()*bladeColors.length)]);
+const bladeColors=[0x3e7835,0x4d8c3b,0x609c43,0x78a94b,0x8db655].map(c=>new THREE.Color(c));
+let grassSeed=7341;const grassRand=()=>{grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296};
+for(let i=0;i<14500;i++){
+  const x=(grassRand()-.5)*100,z=(grassRand()-.5)*100;
+  if(Math.hypot(x,z)<3.8){dummy.position.set(x,-30,z);dummy.scale.setScalar(.001);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);continue}
+  dummy.position.set(x,-.1,z);
+  dummy.rotation.set((grassRand()-.5)*.24,grassRand()*Math.PI*2,(grassRand()-.5)*.24);
+  const h=.85+grassRand()*1.05,s=.8+grassRand()*.9;
+  dummy.scale.set(s,h,s);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
+  grass.setColorAt(i,bladeColors[Math.floor(grassRand()*bladeColors.length)]);
 }
-grass.instanceMatrix.needsUpdate=true;if(grass.instanceColor)grass.instanceColor.needsUpdate=true;
+grass.instanceMatrix.needsUpdate=true;
+if(grass.instanceColor)grass.instanceColor.needsUpdate=true;
+grass.computeBoundingSphere();
 scene.add(grass);
 const obstacles=[];
 function box(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);obstacles.push({x,z,r:Math.max(sx,sz)*.55});return m}
