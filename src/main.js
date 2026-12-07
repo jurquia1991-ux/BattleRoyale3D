@@ -11,7 +11,25 @@ scene.add(new THREE.HemisphereLight(0xd9f3ff,0x61734d,2.2));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.2);sun.position.set(-20,35,15);scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x648f50));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
-const grid=new THREE.GridHelper(150,50,0x426e45,0x56844d);grid.position.y=-.1;scene.add(grid);
+// Hierba 3D instanciada: muchos mechones con muy pocas llamadas de dibujo.
+const grassGeometry=new THREE.ConeGeometry(.075,.42,3);
+grassGeometry.translate(0,.2,0);
+const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
+const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,6200);
+const dummy=new THREE.Object3D();
+const bladeColors=[new THREE.Color(0x4e873b),new THREE.Color(0x639b45),new THREE.Color(0x79a94d),new THREE.Color(0x3f7837),new THREE.Color(0x8caf55)];
+let seed=7341;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+for(let i=0;i<6200;i++){
+  const x=(rand()-.5)*112,z=(rand()-.5)*112;
+  if(Math.hypot(x,z)<4.5){dummy.position.set(x,-20,z);dummy.scale.setScalar(.001);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);continue}
+  dummy.position.set(x,-.08,z);
+  dummy.rotation.set((rand()-.5)*.18,rand()*Math.PI*2,(rand()-.5)*.18);
+  const h=.65+rand()*.9;dummy.scale.set(.75+rand()*.7,h,.75+rand()*.7);
+  dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
+  grass.setColorAt(i,bladeColors[Math.floor(rand()*bladeColors.length)]);
+}
+grass.instanceMatrix.needsUpdate=true;if(grass.instanceColor)grass.instanceColor.needsUpdate=true;
+scene.add(grass);
 const obstacles=[];
 function box(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);scene.add(m);obstacles.push({x,z,r:Math.max(sx,sz)*.55});return m}
 for(let i=0;i<22;i++){const a=i*2.399,r=13+(i%6)*5,x=Math.cos(a)*r,z=Math.sin(a)*r;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.2,6),mat(0x765035));trunk.position.set(x,1.1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.45,3.3,7),mat(i%2?0x26734b:0x328457));crown.position.set(x,3.4,z);scene.add(crown);obstacles.push({x,z,r:1.2})}
